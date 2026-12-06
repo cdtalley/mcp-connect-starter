@@ -1,0 +1,7 @@
+# Intentional fake credentials used as redaction test fixtures (not real secrets).
+e4bf39556e549c4600164ecb3accb27f3348e054:tests/test_redaction.py:aws-access-token:46
+e4bf39556e549c4600164ecb3accb27f3348e054:tests/test_redaction.py:aws-access-token:47
+e4bf39556e549c4600164ecb3accb27f3348e054:tests/test_redaction.py:generic-api-key:40
+tests/test_redaction.py:aws-access-token:46
+tests/test_redaction.py:aws-access-token:47
+tests/test_redaction.py:generic-api-key:40

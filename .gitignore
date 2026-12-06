@@ -19,3 +19,16 @@ htmlcov/
 data/demo.sqlite3
 
 .DS_Store
+
+# Secrets and local env
+.env.*
+!.env.example
+*.pem
+*.key
+# Python
+.ipynb_checkpoints/
+# Local data dumps
+*.dump
+*.sql.gz
+*.sqlite
+*.sqlite3
