@@ -4,7 +4,7 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-informational.svg)](LICENSE)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)](pyproject.toml)
 
-A clean, runnable, production-minded starter for building an **MCP server**
+A runnable starter for building an **MCP server**
 that connects Claude, Cursor, or ChatGPT to your own tools -- with the
 security patterns (read-only enforcement, least-privilege scopes, PII
 redaction, audit logging) you actually want before you put one in front of
