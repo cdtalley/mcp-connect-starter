@@ -282,6 +282,33 @@ committed. `.env.example` documents every variable, including the pattern
 for a real connector's credentials (e.g. `HUBSPOT_API_KEY`) that the
 bundled mock adapter doesn't use but a real one would.
 
+## Design decisions & tradeoffs
+
+| Decision | Why | Tradeoff |
+|---|---|---|
+| **Read-only enforced twice:** a text guard (`ensure_read_only_sql`) and a read-only SQLite connection (`mode=ro`, `query_only`). | Either layer alone can be bypassed by a parser gap or a misconfigured connection. Two independent layers mean one mistake is not a breach. | Legitimate write workflows need a separate, explicitly scoped tool. That is by design. |
+| **Scopes declared per tool, granted per server** (`config/scopes.yaml` + `MCP_CONNECT_GRANTED_SCOPES`). | The model never decides what it is allowed to do. Policy lives server-side and is reviewable in one file. | More configuration up front; a missing grant fails closed and the client sees a denial. |
+| **The one write tool ships disabled.** | Out of the box the server cannot change anything, so connecting it to a real client is low-risk. | Teams must opt in deliberately to any write path. |
+| **Redaction runs at the connector and again on every return value.** | A new connector that forgets to redact still cannot leak emails, phones, SSNs, card numbers or keys. | Pattern-based redaction can over-redact (e.g. number strings that look like phones) and is not a substitute for column-level access control. |
+| **Audit log records argument names, never values, and writes to stderr.** | Logs stay safe to ship to a log pipeline; stdout stays clean for JSON-RPC on stdio. | Investigations see what was called and by whom, not the exact inputs. |
+| **CRM behind an adapter interface with a mock implementation.** | Runs with zero credentials; swapping in HubSpot or Salesforce touches one class. | The mock does not exercise real API rate limits or pagination. |
+
+## Benchmarks / evaluation
+
+This is a security-focused integration starter, so evaluation is about whether the guardrails hold, not model accuracy. Reproduced on Dec 5, 2026 from a clean clone (Python 3.12):
+
+| Suite | Tests | What it proves |
+|---|---|---|
+| `test_sql_security.py` | 20 passed | Writes, DDL, multi-statement payloads and comment-hidden writes are rejected; plain `SELECT` / `WITH` pass. |
+| `test_sql_connector.py` | 7 passed | Row cap, bound parameters, read-only connection behavior. |
+| `test_redaction.py` | 13 passed | Email, phone, SSN, Luhn-valid cards, AWS keys and `key=value` secrets are masked, including nested structures. |
+| `test_security_decorator.py` | 6 passed | Scope checks, disabled tools and allowlist enforcement fail closed; every call is audited. |
+| `test_audit.py` | 3 passed | Audit lines are structured JSON with names, not values. |
+| `test_server_tools.py`, `test_docs_connector.py`, `test_crm_connector.py` | 8 + 8 + 8 passed | Tool behavior end to end through the MCP server layer. |
+| **Total** | **73 passed in about 0.5 s**; `ruff check .` clean | `pytest -q && ruff check .` |
+
+There is no latency or throughput benchmark: every connector here is local (SQLite, Markdown files, a JSON mock), so numbers would describe the laptop, not the design.
+
 ## Repository layout
 
 ```
