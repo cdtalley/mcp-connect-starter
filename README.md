@@ -300,10 +300,10 @@ This is a security-focused integration starter, so evaluation is about whether t
 | Suite | Tests | What it proves |
 |---|---|---|
 | `test_sql_security.py` | 20 passed | Writes, DDL, multi-statement payloads and comment-hidden writes are rejected; plain `SELECT` / `WITH` pass. |
-| `test_sql_connector.py` | 7 passed | Row cap, bound parameters, read-only connection behavior. |
+| `test_sql_connector.py` | 7 passed | Row cap, bound parameters, PII redacted at the source, and writes fail on the connection even if the text guard were bypassed. |
 | `test_redaction.py` | 13 passed | Email, phone, SSN, Luhn-valid cards, AWS keys and `key=value` secrets are masked, including nested structures. |
-| `test_security_decorator.py` | 6 passed | Scope checks, disabled tools and allowlist enforcement fail closed; every call is audited. |
-| `test_audit.py` | 3 passed | Audit lines are structured JSON with names, not values. |
+| `test_security_decorator.py` | 6 passed | Missing scopes, disabled tools and the hard allowlist deny the call; output is redacted even if a connector forgets; errors are audited before propagating. |
+| `test_audit.py` | 3 passed | Each call emits one parseable JSON audit record, and the audit logger never writes to stdout. |
 | `test_server_tools.py`, `test_docs_connector.py`, `test_crm_connector.py` | 8 + 8 + 8 passed | Tool behavior end to end through the MCP server layer. |
 | **Total** | **73 passed in about 0.5 s**; `ruff check .` clean | `pytest -q && ruff check .` |
 
